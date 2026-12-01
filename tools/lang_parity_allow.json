@@ -71,6 +71,34 @@
    "kind": "name",
    "value": "Financing",
    "reason": "Names the Financing models page by its title (Rahoitusmallit-sivulla / on the Financing models page)."
+  },
+  {
+   "page": "why-finland.html",
+   "kind": "name",
+   "value": "Finnish",
+   "block": "p",
+   "reason": "Finnish writes these in lower case (suomalaisen toimittajan / Finnish suppliers; EU:n siruasetus / the European Chips Act; espanjalainen ICFO / ICFO in Spain), the R109 local-value block."
+  },
+  {
+   "page": "why-finland.html",
+   "kind": "name",
+   "value": "Chips",
+   "block": "p",
+   "reason": "Finnish writes these in lower case (suomalaisen toimittajan / Finnish suppliers; EU:n siruasetus / the European Chips Act; espanjalainen ICFO / ICFO in Spain), the R109 local-value block."
+  },
+  {
+   "page": "why-finland.html",
+   "kind": "name",
+   "value": "Act",
+   "block": "p",
+   "reason": "Finnish writes these in lower case (suomalaisen toimittajan / Finnish suppliers; EU:n siruasetus / the European Chips Act; espanjalainen ICFO / ICFO in Spain), the R109 local-value block."
+  },
+  {
+   "page": "why-finland.html",
+   "kind": "name",
+   "value": "Spain",
+   "block": "p",
+   "reason": "Finnish writes these in lower case (suomalaisen toimittajan / Finnish suppliers; EU:n siruasetus / the European Chips Act; espanjalainen ICFO / ICFO in Spain), the R109 local-value block."
   }
  ]
 }

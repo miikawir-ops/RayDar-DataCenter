@@ -38,6 +38,12 @@
 .headwind-title{font-family:var(--f-display);font-size:18px;font-weight:700;color:var(--white)}
 .headwind p{margin:0;font-size:15px;line-height:1.5;color:var(--navy-text)}
 .doc-note{font-size:13px}
+/* Local value (ledger R109): what Finland gains, framed as an open question; one source line of its own. */
+.value{display:flex;flex-direction:column;gap:10px;padding:24px 28px;border-radius:14px;max-width:1040px}
+.value-title{margin:0;font-family:var(--f-display);font-size:22px;font-weight:700}
+.value p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-2)}
+.value .value-question{font-weight:600;color:var(--navy)}
+.value .value-src{font-size:13px;color:var(--ink-3)}
 @media (max-width:1279px){ .why-body{flex-direction:column} .headwinds{width:auto} }
 @media (max-width:1023px){ .why-grid{gap:12px} .why-card{padding:16px 18px} .headwinds{padding:20px} }
 @media (max-width:600px){ .why-grid{grid-template-columns:minmax(0,1fr)} }
@@ -77,6 +83,14 @@
       <div class="headwind"><div class="headwind-title">Yhteiskunnallinen keskustelu</div><p>Sähkön riittävyys, hintavaikutukset ja maankäyttö herättävät paikallisesti kysymyksiä.</p></div>
     </aside>
   </div>
+  <section class="value panel" aria-labelledby="h-value">
+    <div class="why-label">PAIKALLINEN ARVO</div>
+    <h2 class="value-title" id="h-value">Mitä Suomi saa datakeskuksista?</h2>
+    <p>Googlen oman arvion mukaan sen rakennusvaihe vuosina 2027–2028 tukee yli 37&nbsp;000 työpaikkaa eri puolilla Suomea ja kerryttää Suomen bruttokansantuotteeseen 3,6 miljardia euroa vuodessa. Valmiiden keskusten Google kertoo tukevan ”tuhansia pysyviä työpaikkoja”, mutta ei anna lukua. Google ei kerro laskentatapaansa eikä sitä, kuinka moni työpaikoista on suoria; tällaisiin arvioihin lasketaan yleensä mukaan myös välilliset työpaikat esimerkiksi alihankkijoilla. Googlen mukaan sen Haminan toiminta tuki vuosina 2023–2025 yli 600 suomalaisen toimittajan ekosysteemiä.</p>
+    <p>Datakeskusten optiset yhteydet perustuvat fotoniikkaan, ja fotoniset integroidut piirit ovat yksi niiden keskeisistä teknologioista. VTT liittyi kesäkuussa 2025 EU:n siruasetuksen tukemaan 400 miljoonan euron PIXEurope-pilottilinjaan, joka kehittää fotonisia integroituja piirejä vuoteen 2030 asti. Linjaa koordinoi espanjalainen ICFO; VTT tuo siihen paksuun SOI-piihin perustuvan fotoniikkateknologiansa ja johtaa työpakettia, jossa kehitetään monoliittisia piiriteknologioita.</p>
+    <p class="value-question">Avoin kysymys on, syntyykö investointien ympärille kotimainen toimittajaekosysteemi.</p>
+    <p class="value-src">Lähteet: <a href="https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/google-ai-commitment-to-finland/" target="_blank" rel="noopener" lang="en">Google (9.9.2026)</a>, <a href="https://www.vttresearch.com/en/news-and-ideas/vtt-joins-pixeurope-advanced-european-photonics-pilot-line" target="_blank" rel="noopener" lang="en">VTT (26.6.2025)</a>.</p>
+  </section>
   <div class="doc-note fine-print">Tilanne lokakuu 2026. Lähteet: Fingrid (<a href="https://www.sttinfo.fi/tiedote/72200778/fingrid-konsernin-puolivuosikatsaus-11-3062026?lang=fi" target="_blank" rel="noopener">puolivuosikatsaus 23.7.2026</a>), Eurostat, Turner &amp; Townsend, <a href="https://valtioneuvosto.fi/-/talouspoliittinen-ministerivaliokunta-linjasi-datakeskusten-tuen-ja-rekisteroinnin-valmistelusta" target="_blank" rel="noopener">valtioneuvosto (5.12.2025)</a>, <a href="https://www.uusisuomi.fi/uutiset/a/8804afef-6cd2-45f8-bbf5-658b90cc104d" target="_blank" rel="noopener">Uusi Suomi</a> (syyskuu 2026), <a href="https://www.thestar.com.my/news/world/2026/09/02/finland-drops-planned-financial-support-for-data-centers" target="_blank" rel="noopener" lang="en">The Star / Xinhua (2.9.2026)</a>, yhtiöiden julkaisut ja alan uutisointi.</div>
   <!-- Full pass of this page's facts 2026-10-22 (PLAN.md ledger R74); label raised to 10/2026.
        TIME-TO-MARKET card: Fingrid half-year report 23.7.2026, 'etenkin pohjoisemmassa Suomessa liityntöjä voidaan edelleen
