@@ -1061,6 +1061,13 @@ live date for rendered changes) · **superseded** · **declined**.
 
 Queued work that isn't a ledger request in progress.
 
+- **Report the 21:07 UTC schedule on 15 Dec 2026 (R110).** From the deploy on 2026-12-01, list every scheduled
+  run's start time for two weeks and count how many runs were live before 04:00 UTC (06:00 Finnish time):
+  `gh api "repos/miikawir-ops/RayDar-DataCenter/actions/workflows/deploy.yml/runs?event=schedule&per_page=40" --jq '.workflow_runs[] | [.created_at, .updated_at, .conclusion] | @tsv'`
+  (updated_at is when the run finished; live = deploy finished). Baseline, 11 trading nights 16-30 Nov (22:23 cron):
+  a run was live before 04:00 UTC on 4 (17-20 Nov); 27 Nov finished at 04:00; the rest 04:13-12:09 UTC. (The R109 report
+  on 2026-12-01 said "only once"; that was wrong, not computed.)
+
 - **Check the new schedule's start times (R101 B; due Mon 2026-11-23).** The
   crons moved on 2026-11-16 to 22:23 and 23:41 UTC on weekdays. List the
   week's scheduled starts and their delays:
