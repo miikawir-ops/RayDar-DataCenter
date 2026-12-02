@@ -1603,8 +1603,8 @@
   },
   {
     "date": "2026-12-01",
-    "time": "16:46",
-    "run_at": "2026-12-02T16:46:28+00:00",
+    "time": "18:28",
+    "run_at": "2026-12-02T18:28:55+00:00",
     "model_version": 3,
     "scores": {
       "cooling": {
@@ -1615,7 +1615,7 @@
         }
       },
       "networking": {
-        "score": 42.96,
+        "score": 43.7,
         "color": "Green",
         "ratings": {
           "ANET": "A",
@@ -1623,7 +1623,7 @@
         }
       },
       "optical": {
-        "score": 43.48,
+        "score": 42.51,
         "color": "Green",
         "ratings": {
           "CIEN": "B",
