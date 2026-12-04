@@ -1703,8 +1703,8 @@
   },
   {
     "date": "2026-12-03",
-    "time": "22:17",
-    "run_at": "2026-12-03T22:17:21+00:00",
+    "time": "10:38",
+    "run_at": "2026-12-04T10:38:30+00:00",
     "model_version": 3,
     "scores": {
       "cooling": {
@@ -1715,7 +1715,7 @@
         }
       },
       "networking": {
-        "score": 44.79,
+        "score": 44.55,
         "color": "Green",
         "ratings": {
           "ANET": "A",
