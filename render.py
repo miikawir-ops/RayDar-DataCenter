@@ -441,6 +441,7 @@ def _chain_js_data(scored_data: dict, market_data: dict, yesterday: dict) -> str
             "news_vel": news_vel, "momentum_label": momentum_label,
             "delta_score": delta_score, "prev_color": prev_color, "color_changed": color_changed,
             "note": layer_result.get("confirm_note") or "",
+            "floor": layer_result.get("leader_floor"),
             "tickers": tickers_out,
             "divergence": divergence, "divergence_msg": divergence_msg,
         })
@@ -1374,6 +1375,7 @@ function buildChain() {{
       </div>
       <div class="lyr-bar"><div class="lyr-fill" style="width:${{pct}}%;background:${{c.border}}"></div></div>
       <div class="lyr-meta">News ${{l.news_vel != null ? l.news_vel : "—"}} hits · <span title="Revenue acceleration of the sub-layer's top-scoring company (YoY change vs the prior quarter), not price momentum">Rev. acceleration ${{l.momentum_label}}</span></div>
+      ${{l.floor ? `<div class="lyr-note">Score set by the leader floor (${{l.floor}}).</div>` : ""}}
       ${{l.note ? `<div class="lyr-note">${{l.note}}</div>` : ""}}
       <div style="display:flex;gap:3px;margin-bottom:4px;flex-wrap:wrap">
         ${{top3.map(t => {{

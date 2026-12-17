@@ -451,9 +451,11 @@ def stage_score(market_data: dict, macro_data: dict) -> dict:
             best_by_delta  = None
             top_fund_delta = None
 
+        leader_floor = None   # the ticker whose delta set the score to the floor (R111)
         if top_fund_delta is not None and top_fund_delta > 0.40 and weighted_score < 45:
             old_score = weighted_score
             weighted_score = max(weighted_score, 45.0)
+            leader_floor = best_by_delta.get("ticker")
             log.info(f"  Bottleneck leader boost: {best_by_delta.get('ticker','?')} "
                      f"delta={top_fund_delta:.2f} -> floor 45 (was {old_score:.1f})")
 
@@ -496,6 +498,7 @@ def stage_score(market_data: dict, macro_data: dict) -> dict:
             "layer_color":    layer_color,
             "layer_status":   layer_status,
             "confirm_note":   confirm_note,
+            "leader_floor":   leader_floor,
             "history_insufficient": confirm_branch == NO_HISTORY,
             "tickers_scored": len(layer_scores),
             "tickers_total":  len(tickers_data),
