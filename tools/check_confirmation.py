@@ -999,11 +999,11 @@ def check_regime_label(tmp):
                    "meta": {"generic_feed_failures": [], "session": "2026-10-06",
                             "sessions": [s.isoformat() for s in SESSIONS if s <= D("2026-10-06")]}}
     cases = [("VIX 25 alone", {"vix": 25.0, "yield_10y_change": None, "nasdaq_vs_spx_20d": None},
-              "Market regime: Risk-On · scores × 1.00"),
+              "Market regime: Risk-On · scores × 1.00 · 1 caution signal (VIX)"),
              ("VIX 35 alone", {"vix": 35.0, "yield_10y_change": None, "nasdaq_vs_spx_20d": None},
-              "Market regime: Neutral · scores × 0.85"),
+              "Market regime: Neutral · scores × 0.85 · 1 risk signal (VIX)"),
              ("VIX 35 + yield +120 bps", {"vix": 35.0, "yield_10y_change": 120.0, "nasdaq_vs_spx_20d": None},
-              "Market regime: Risk-Off · scores × 0.65"),
+              "Market regime: Risk-Off · scores × 0.65 · 2 risk signals (VIX, 10Y yield)"),
              ("all three missing", {"vix": None, "yield_10y_change": None, "nasdaq_vs_spx_20d": None},
               "Market regime: Unknown (macro data unavailable)")]
     for name, macro, want in cases:
@@ -1020,6 +1020,26 @@ def check_regime_label(tmp):
         check(f"regime label, {name}: the page shows the regime the scores used ({want})",
               shown == want and want.startswith("Market regime: " + regime)
               and (used == {(regime, mult)} or regime.startswith("Unknown")), f"{shown!r}, engine {regime} x{mult}, used {used}")
+    check("regime label: the tooltip defines Risk-On by the rule (R112)",
+          "<b>Risk-On</b> — no risk signal and at most one caution signal. Full signal strength." in page
+          and "VIX low, yields stable" not in page, "")
+    # The pill's signal count and the cards use macro_signals(); the scores use
+    # get_macro_multiplier(). Over a grid of inputs, the counts must give the
+    # engine's regime every time, so the two can't drift apart (R112).
+    from score_engine import macro_signals
+    grid, bad = [None, 15.0, 20.0, 20.1, 30.0, 30.1], []
+    for v in grid:
+        for y in [None, -10.0, 0.0, 50.0, 50.1, 100.0, 100.1]:
+            for nq in [None, 0.01, -0.02, -0.0201, -0.05, -0.0501]:
+                macro = {"vix": v, "yield_10y_change": y, "nasdaq_vs_spx_20d": nq}
+                if v is None and y is None and nq is None:
+                    continue
+                fired = [lv for _, lv in macro_signals(macro)]
+                risk, caution = fired.count("risk"), fired.count("caution")
+                want = "Risk-Off" if risk >= 2 else "Neutral" if risk == 1 or caution >= 2 else "Risk-On"
+                if ScoreEngine(macro).get_macro_multiplier([])[1] != want:
+                    bad.append(macro)
+    check("regime label: the signal count agrees with the engine's regime on every grid point (R112)", not bad, str(bad[:3]))
     check("regime label: the tooltip states the voting rule the engine applies",
           "<b>Rule applied:</b> Risk-Off (scores × 0.65) needs two risk signals" in page and "A missing signal doesn't vote." in page
           and "5 percentage points behind" in page and "2 percentage points behind" in page and " points behind" not in page.replace("percentage points behind", ""))

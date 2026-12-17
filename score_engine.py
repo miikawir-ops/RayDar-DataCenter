@@ -147,6 +147,22 @@ def save_audit_log(rows: list, session: str):
     log.info(f"  Audit log saved ({len(rows)} entries for {session}, {len(entries)} in total)")
 
 
+def macro_signals(macro_data: dict) -> list:
+    """[(name, "risk" | "caution"), ...]: the macro signals that fire, by the
+    thresholds ScoreEngine.get_macro_multiplier() votes with. For the page's
+    regime pill and cards (ledger R112); the scoring itself doesn't use it, and
+    tools/check_confirmation.py checks the two agree. A missing signal is left out."""
+    vix, yld, ndq = (macro_data.get(k) for k in ("vix", "yield_10y_change", "nasdaq_vs_spx_20d"))
+    out = []
+    if vix is not None and vix > 20:
+        out.append(("VIX", "risk" if vix > 30 else "caution"))
+    if yld is not None and yld > 50:
+        out.append(("10Y yield", "risk" if yld > 100 else "caution"))
+    if ndq is not None and ndq < -0.02:
+        out.append(("NASDAQ lag", "risk" if ndq < -0.05 else "caution"))
+    return out
+
+
 class ScoreEngine:
     def __init__(self, macro_data: dict):
         self.macro_data = macro_data or {}
