@@ -950,8 +950,8 @@ def check_rendered_note(tmp, shots):
     check("page: the data line names the session the scores belong to", m is not None)
     check("page: each price carries its session date",
           all(t.get("price_date") == "Tue Oct 6" for l in js for t in l.get("tickers", [])))
-    check("page: the header gives the run time in UTC",
-          re.search(r'<div class="hero-sub">\w+, \w+ \d\d \d{4} · \d\d:\d\d UTC</div>', html) is not None)
+    check("page: the header gives the run time in UTC, dated 'Tuesday, October 6, 2026' (R111)",
+          re.search(r'<div class="hero-sub">\w+, \w+ \d{1,2}, \d{4} · \d\d:\d\d UTC</div>', html) is not None)
     check("page: sparkline labels are each point's session date, ending at the session (Oct 6)",
           all(t.get("spark_dates", [])[-1:] == ["Oct 6"] and len(t["spark_dates"]) == len(t["sparkline"])
               for l in js for t in l.get("tickers", []))
