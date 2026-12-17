@@ -82,7 +82,7 @@ CC = {
     "Red":    {"bg": "#FCEBEB", "border": "#E24B4A", "pill": "#E24B4A", "pft": "#FCEBEB", "lbl": "Hot",     "tc": "#791F1F"},
     "Orange": {"bg": "#FAEEDA", "border": "#EF9F27", "pill": "#EF9F27", "pft": "#FAEEDA", "lbl": "Emerging", "tc": "#633806"},
     "Green":  {"bg": "#EAF3DE", "border": "#639922", "pill": "#639922", "pft": "#EAF3DE", "lbl": "Neutral",  "tc": "#27500A"},
-    "Blue":   {"bg": "#E6F1FB", "border": "#378ADD", "pill": "#378ADD", "pft": "#E6F1FB", "lbl": "Cooling",  "tc": "#0C447C"},
+    "Blue":   {"bg": "#E6F1FB", "border": "#378ADD", "pill": "#378ADD", "pft": "#E6F1FB", "lbl": "Easing",   "tc": "#0C447C"},
 }
 
 SUB_LAYER_SUBTITLES = {
@@ -989,7 +989,7 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
       <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#E24B4A;margin-right:4px"></span>Hot / bottleneck</span>
       <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#EF9F27;margin-right:4px"></span>Emerging</span>
       <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#639922;margin-right:4px"></span>Neutral / healthy</span>
-      <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#378ADD;margin-right:4px"></span>Cooling</span>
+      <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#378ADD;margin-right:4px"></span>Easing</span>
     </div>
     <div class="trend-key">▲ ▼ — revenue growth speeding up / slowing / steady · 30d = share price change over 30 days</div>
     </div>
@@ -1025,7 +1025,7 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
         <div style="font-size:11px">Stable. No constraint pressure.</div>
       </div>
       <div style="background:white;border-radius:6px;padding:8px 10px;border:0.5px solid #E0DFDC">
-        <div style="font-size:11px;font-weight:500;color:#1A1A1A;margin-bottom:4px">🔵 Cooling</div>
+        <div style="font-size:11px;font-weight:500;color:#1A1A1A;margin-bottom:4px">🔵 Easing</div>
         <div style="font-size:11px">Previously hot, constraint easing.</div>
       </div>
     </div>
@@ -1075,7 +1075,7 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     <div class="mc-desc" style="color:#3B6D11">Stable activity, no constraint pressure.</div>
   </div>
   <div class="mc" style="background:#E6F1FB;border-color:#378ADD">
-    <div class="mc-name" style="color:#0C447C">Blue — cooling</div>
+    <div class="mc-name" style="color:#0C447C">Blue — easing</div>
     <div class="mc-desc" style="color:#185FA5">Previously hot sub-layer, constraint easing.</div>
   </div>
   <div style="background:#F8F8F7;border-left:2px solid #378ADD;border-radius:0 6px 6px 0;
@@ -1146,7 +1146,7 @@ const CC = {{
   Red:    {{bg:"#FCEBEB",border:"#E24B4A",pill:"#E24B4A",pft:"#FCEBEB",lbl:"Hot"}},
   Orange: {{bg:"#FAEEDA",border:"#EF9F27",pill:"#EF9F27",pft:"#FAEEDA",lbl:"Emerging"}},
   Green:  {{bg:"#EAF3DE",border:"#639922",pill:"#639922",pft:"#EAF3DE",lbl:"Neutral"}},
-  Blue:   {{bg:"#E6F1FB",border:"#378ADD",pill:"#378ADD",pft:"#E6F1FB",lbl:"Cooling"}},
+  Blue:   {{bg:"#E6F1FB",border:"#378ADD",pill:"#378ADD",pft:"#E6F1FB",lbl:"Easing"}},
 }};
 
 let active = null;
@@ -1593,7 +1593,7 @@ function buildHeat() {{
 function buildTopTicker(layers) {{
   const el = document.getElementById("top-ticker");
   if (!el) return;
-  const STATUS = {{Red:"Hot",Orange:"Emerging",Green:"Neutral",Blue:"Cooling"}};
+  const STATUS = {{Red:"Hot",Orange:"Emerging",Green:"Neutral",Blue:"Easing"}};
   const ICONS  = {{cooling:"❄️",networking:"🔌",optical:"💡",compute:"🖥️",colocation:"🏢"}};
   const items = [];
   layers.forEach(l => {{

@@ -40,7 +40,7 @@ They are copied in spirit from the parent AI value chain agent.
 Red    (Hot)      — current bottleneck, supply can't meet demand, highest conviction
 Orange (Emerging) — building momentum toward bottleneck, OR price ahead of fundamentals
 Green  (Neutral)  — stable, healthy, no constraint pressure
-Blue   (Cooling)  — previously hot, constraint easing, growth decelerating
+Blue   (Easing)   — previously hot, constraint easing, growth decelerating
 ```
 
 Company ratings A/B/C/D with forecast arrows (↑ B→A buy, → stable, ↓ A→C warning),

@@ -33,6 +33,7 @@ Exit code 0 when every check passes, 1 otherwise.
 """
 import argparse
 import os
+import re
 import sys
 from urllib.parse import urlsplit
 
@@ -332,6 +333,27 @@ def suite_hub(b, run):
     for url in targets:
         r = pw_guard.load(pg, url)
         check(f"header family link resolves: {url.replace(run.origin, '/')}", r and r.status == 200, str(r and r.status))
+    # On the dashboard, "Cooling" is only the sub-layer's name; the blue status
+    # is "Easing" (ledger R111: "Colocation · Cooling" read as a status).
+    dash = next((u for u in targets if "ecosystem" not in u), None)
+    if dash:
+        pw_guard.load(pg, dash); pw_guard.settled(pg)
+        words = pg.evaluate(r"""() => {
+          const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          let n; while ((n = w.nextNode())) {
+            const e = n.parentElement;
+            if (!e.closest('script,style') && /\bCooling\b/.test(n.textContent)) out.push(n.textContent.trim()); }
+          const attrs = [...document.querySelectorAll('[title],[aria-label]')].map(e => e.getAttribute('title') || e.getAttribute('aria-label'))
+            .filter(t => /\bCooling\b/.test(t));
+          return {out, attrs, pills: [...new Set([...document.querySelectorAll('.lyr-pill')].map(e => e.textContent.trim()))],
+                  legend: /Easing/.test(document.body.innerText)} }""")
+        name = re.compile(r"^(Cooling|❄️ Cooling · (Hot|Emerging|Neutral|Easing)|Note on Cooling:)$")
+        bad = [t for t in words["out"] if not name.match(t)] + [t for t in words["attrs"] if not t.startswith("Cooling · ")]
+        check("dashboard: 'Cooling' appears only as the sub-layer name (R111)", words["out"] and not bad, str(bad or words))
+        check("dashboard: status pills use Hot/Emerging/Neutral/Easing, and Easing is named (R111)",
+              set(words["pills"]) <= {"Hot", "Emerging", "Neutral", "Easing"} and words["legend"], str(words["pills"]))
+    else:
+        check("dashboard: a header family link reaches the dashboard", False, str(targets))
     ctx.close()
 
 

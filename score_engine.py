@@ -19,7 +19,7 @@ Color thresholds:
   Red    > 65  — confirmed structural bottleneck
   Orange  45-65 — emerging constraint / acceleration building
   Green   25-45 — healthy growth, no constraint pressure
-  Blue    < 25  — cooling or decelerating
+  Blue    < 25  — easing or decelerating
 
 Macro multiplier: Risk-On 1.0 / Neutral 0.85 / Risk-Off 0.65
 
@@ -450,7 +450,7 @@ class ScoreEngine:
         called, in process_sector()).
         """
         if delta is not None and delta < DECEL_THRESHOLD:
-            return "Blue", f"Cooling — negative growth delta ({delta*100:.1f}%)"
+            return "Blue", f"Easing — negative growth delta ({delta*100:.1f}%)"
 
         if score > 65:
             # Red needs measured acceleration: an unmeasured delta (fewer than
@@ -463,7 +463,7 @@ class ScoreEngine:
         elif score >= 45:
             return "Orange", "Emerging — acceleration building"
         elif score < 25:
-            return "Blue", "Cooling — constraint easing"
+            return "Blue", "Easing — constraint easing"
         else:
             return "Green", "Neutral — healthy growth, no constraint pressure"
 
