@@ -463,7 +463,7 @@ class ScoreEngine:
         elif score >= 45:
             return "Orange", "Emerging — acceleration building"
         elif score < 25:
-            return "Blue", "Easing — constraint easing"
+            return "Blue", "Easing — constraint pressure falling"
         else:
             return "Green", "Neutral — healthy growth, no constraint pressure"
 
