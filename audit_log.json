@@ -10563,15 +10563,15 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "colocation",
   "ticker": "DLR",
-  "score": 31.7,
+  "score": 44.83,
   "color": "Green",
-  "accel": 30.31,
+  "accel": 50.51,
   "constraints": 60.0,
   "smart": 0.0,
-  "raw_composite": 31.7,
+  "raw_composite": 44.83,
   "fund_delta": null,
   "regime": "Risk-On",
   "multiplier": 1.0,
@@ -10583,14 +10583,15 @@
   ],
   "missing_fields": [
    "growth_prev",
+   "gm_delta",
    "capex_div"
   ],
-  "data_status": "Reduced input — missing: growth_prev, capex_div",
+  "data_status": "Reduced input — missing: growth_prev, gm_delta, capex_div",
   "model_version": 3
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "colocation",
   "ticker": "EQIX",
   "score": 33.09,
@@ -10614,7 +10615,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "compute",
   "ticker": "DELL",
   "score": 60.92,
@@ -10638,7 +10639,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "compute",
   "ticker": "HPE",
   "score": 47.74,
@@ -10662,7 +10663,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "compute",
   "ticker": "SMCI",
   "score": 54.45,
@@ -10688,7 +10689,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "cooling",
   "ticker": "VRT",
   "score": 51.42,
@@ -10712,7 +10713,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "networking",
   "ticker": "ANET",
   "score": 52.84,
@@ -10736,7 +10737,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "networking",
   "ticker": "CSCO",
   "score": 35.31,
@@ -10760,7 +10761,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "optical",
   "ticker": "CIEN",
   "score": 32.4,
@@ -10784,7 +10785,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "optical",
   "ticker": "COHR",
   "score": 46.41,
@@ -10810,7 +10811,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "optical",
   "ticker": "GLW",
   "score": 40.61,
@@ -10834,7 +10835,7 @@
  },
  {
   "session": "2026-12-16",
-  "run_at": "2026-12-17T17:31:32+00:00",
+  "run_at": "2026-12-17T17:39:29+00:00",
   "sub_layer": "optical",
   "ticker": "LITE",
   "score": 63.02,
