@@ -1611,7 +1611,9 @@ function buildTopTicker(layers) {{
     }});
   }});
   if (items.length === 0) {{ el.innerHTML = ""; return; }}
-  el.innerHTML = [...items,...items].join("");
+  // The second copy only makes the scroll seamless: hidden from screen readers (R111).
+  const copy = items.map(s => s.replace('<span class="t-item">', '<span class="t-item" aria-hidden="true">'));
+  el.innerHTML = [...items,...copy].join("");
 }}
 
 function buildSignalBars() {{
