@@ -553,7 +553,7 @@ def generate_dashboard(scored_data: dict, macro_data: dict, market_data: dict = 
                             f'<strong>Methodology change after the {day_label(boundary)} close:</strong> {METHOD_NOTE}</div>')
     # Run time in UTC, labelled as such in the header, title and footer (R43).
     now          = datetime.datetime.now(datetime.timezone.utc)
-    date_str     = now.strftime("%A, %B %d %Y")
+    date_str     = f"{now:%A}, {now:%B} {now.day}, {now.year}"   # Saturday, December 5, 2026 (R111)
     time_str     = now.strftime("%H:%M")
     datetime_str = f"{date_str} · {time_str} UTC"
     # The session the scores belong to, next to when they were fetched (R42).
