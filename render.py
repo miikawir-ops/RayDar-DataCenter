@@ -61,6 +61,22 @@ SCORES_HISTORY_FILE = "scores_history.json"
 # Link previews (ledger R92); the image is built by tools/make_og_images.py.
 SITE_URL         = "https://datacenter.raydar.fi/"
 SITE_TITLE       = "RayDar Data Center — bottleneck intelligence"
+# NYSE full-day holidays, as published at nyse.com/markets/hours-calendars
+# (read 2026-12-17; it lists 2026-2028). The staleness banner counts trading
+# days with them (ledger R112). Early closes (13:00 ET) aren't listed: the
+# banner then treats the day as closing at 16:00, which only delays it.
+# Extend the list when NYSE publishes 2029; tools/check_confirmation.py fails
+# once it no longer covers the next calendar year.
+NYSE_HOLIDAYS = (
+    "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25",
+    "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25",
+    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31",
+    "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
+    "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19",
+    "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25",
+)
+NYSE_HOLIDAYS_THROUGH = 2028
+
 SITE_DESCRIPTION = ("Daily bottleneck signals for AI data center infrastructure, from cooling and networking "
                     "to colocation, built from fundamentals, news and price action.")
 OG_IMAGE_ALT     = "RayDar Data Center title over the data center ecosystem poster"
@@ -692,6 +708,8 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .section-heading{{margin:0;font-size:20px;font-weight:700;line-height:1.25;
                   letter-spacing:-0.01em;color:#0E1628}}
 .fetch-note{{font-size:11px;color:#B4B2A9;margin-top:4px}}
+.stale-banner{{background:#FCEBEB;color:#791F1F;border-bottom:2px solid #E24B4A;padding:10px 16px;font-size:13px;line-height:1.45;text-align:center}}
+.stale-banner[hidden]{{display:none}}
 .layer{{flex:1;min-width:120px;width:148px;border:1.5px solid;border-radius:10px;
         padding:11px 10px;cursor:pointer;transition:transform .1s,box-shadow .1s}}
 .layer:hover{{transform:translateY(-2px)}}
@@ -933,6 +951,7 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 </style>
 </head>
 <body>
+<div class="stale-banner" id="stale-banner" role="alert" hidden></div>
 
 <div class="hero">
   <div class="hero-laser"></div>
@@ -1161,6 +1180,38 @@ const HAS_YESTERDAY= {has_yesterday};
 const CONFIRMED_HISTORY = {"false" if single_day else "true"};
 const PREV_LABEL   = {json.dumps(prev_label)};
 const METHOD_BREAK = {"true" if method_break else "false"};
+// Staleness banner (ledger R112). Decided in the visitor's browser, not at
+// render time: when runs fail nothing is deployed, so only the browser knows
+// how old the published data has become (8-16 Dec 2026 showed 4 Dec as current).
+const DATA_SESSION  = {json.dumps(session)};
+const NYSE_HOLIDAYS = new Set({json.dumps(list(NYSE_HOLIDAYS))});
+function shiftDay(iso, n) {{ const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }}
+function isTradingDay(iso) {{ const w = new Date(iso + "T12:00:00Z").getUTCDay(); return w !== 0 && w !== 6 && !NYSE_HOLIDAYS.has(iso); }}
+function lastCompletedSession(now) {{
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {{timeZone: "America/New_York", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", hourCycle: "h23"}}).formatToParts(now).map(x => [x.type, x.value]));
+  let iso = `${{p.year}}-${{p.month}}-${{p.day}}`;
+  if (!(isTradingDay(iso) && +p.hour >= 16)) iso = shiftDay(iso, -1);
+  while (!isTradingDay(iso)) iso = shiftDay(iso, -1);
+  return iso;
+}}
+function sessionsBehind(dataIso, now) {{
+  const last = lastCompletedSession(now);
+  let n = 0, d = dataIso;
+  for (let i = 0; d < last && i < 4000; i++) {{ d = shiftDay(d, 1); if (isTradingDay(d)) n++; }}
+  return n;
+}}
+function showStaleBanner(now = new Date()) {{
+  const el = document.getElementById("stale-banner");
+  if (!el || !DATA_SESSION) return;
+  const n = sessionsBehind(DATA_SESSION, now);
+  if (n <= 1) {{ el.hidden = true; return; }}
+  const day = new Date(DATA_SESSION + "T12:00:00Z").toLocaleDateString("en-US",
+    {{weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC"}});
+  el.innerHTML = `<strong>Out of date:</strong> these scores are from the close of ${{day}}. ` +
+    `${{n}} newer US trading sessions have closed since, and the daily update hasn't published them.`;
+  el.hidden = false;
+}}
 
 const CC = {{
   Red:    {{bg:"#FCEBEB",border:"#E24B4A",pill:"#E24B4A",pft:"#FCEBEB",lbl:"Hot"}},
@@ -1756,7 +1807,7 @@ function openFromHash() {{
 }}
 
 buildChain(); buildExpand(); buildHeat(); buildHeroStatus();
-buildTopTicker(LAYERS); buildSignalBars(); buildCapexStrip();
+buildTopTicker(LAYERS); buildSignalBars(); buildCapexStrip(); showStaleBanner();
 openFromHash();
 window.addEventListener("hashchange", openFromHash);
 document.getElementById("chain").addEventListener("scroll", updateChainFade, {{passive:true}});

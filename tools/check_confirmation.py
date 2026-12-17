@@ -950,12 +950,22 @@ def check_rendered_note(tmp, shots):
     check("page: the data line names the session the scores belong to", m is not None)
     check("page: each price carries its session date",
           all(t.get("price_date") == "Tue Oct 6" for l in js for t in l.get("tickers", [])))
+    check("page: the staleness banner knows the data's session and starts hidden (R112)",
+          'const DATA_SESSION  = "2026-10-06";' in html and '<div class="stale-banner" id="stale-banner" role="alert" hidden></div>' in html
+          and "showStaleBanner();" in html)
+    years = {int(h[:4]) for h in render.NYSE_HOLIDAYS}
+    check("page: the NYSE holiday list covers next year, every year in it (R112; extend it from nyse.com)",
+          render.NYSE_HOLIDAYS_THROUGH >= datetime.date.today().year + 1
+          and years == set(range(min(years), render.NYSE_HOLIDAYS_THROUGH + 1)),
+          f"through {render.NYSE_HOLIDAYS_THROUGH}, years {sorted(years)}")
     check("page: the header gives the run time in UTC, dated 'Tuesday, October 6, 2026' (R111)",
           re.search(r'<div class="hero-sub">\w+, \w+ \d{1,2}, \d{4} · \d\d:\d\d UTC</div>', html) is not None)
     check("page: sparkline labels are each point's session date, ending at the session (Oct 6)",
           all(t.get("spark_dates", [])[-1:] == ["Oct 6"] and len(t["spark_dates"]) == len(t["sparkline"])
               for l in js for t in l.get("tickers", []))
-          and "new Date()" not in html, str([t.get("spark_dates", [])[-2:] for l in js for t in l.get("tickers", [])][:1]))
+          # The staleness banner (R112) is the one place that must read the wall clock.
+          and "new Date()" not in html.replace("function showStaleBanner(now = new Date())", ""),
+          str([t.get("spark_dates", [])[-2:] for l in js for t in l.get("tickers", [])][:1]))
 
     if shots:
         from playwright.sync_api import sync_playwright

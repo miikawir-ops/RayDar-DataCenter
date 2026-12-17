@@ -32,6 +32,7 @@ page. Locally the dashboard root (index.html) exists only after `python main.py
 Exit code 0 when every check passes, 1 otherwise.
 """
 import argparse
+import datetime
 import os
 import re
 import sys
@@ -352,6 +353,28 @@ def suite_hub(b, run):
         check("dashboard: 'Cooling' appears only as the sub-layer name (R111)", words["out"] and not bad, str(bad or words))
         check("dashboard: status pills use Hot/Emerging/Neutral/Easing, and Easing is named (R111)",
               set(words["pills"]) <= {"Hot", "Emerging", "Neutral", "Easing"} and words["legend"], str(words["pills"]))
+        # Staleness banner (R112): the trading-day rule, then the page itself
+        # under a fake clock: hidden one session after the data, shown (with
+        # the data's date) a week later. Thanksgiving 2026 is a holiday.
+        rule = pg.evaluate("""() => [lastCompletedSession(new Date("2026-11-26T22:00:00Z")),
+            lastCompletedSession(new Date("2026-11-27T20:59:00Z")), lastCompletedSession(new Date("2026-11-27T21:01:00Z")),
+            sessionsBehind("2026-11-25", new Date("2026-11-27T22:00:00Z")), sessionsBehind("2026-12-04", new Date("2026-12-16T22:00:00Z")),
+            lastCompletedSession(new Date("2026-07-06T19:59:00Z")), lastCompletedSession(new Date("2026-07-06T20:01:00Z"))]""")
+        check("banner rule: holidays and weekends skipped, the session counts once 16:00 ET passes (EST and EDT)",
+              rule == ["2026-11-25", "2026-11-25", "2026-11-27", 1, 8, "2026-07-02", "2026-07-06"], str(rule))
+        data_day = pg.evaluate("() => DATA_SESSION")
+        d0 = datetime.date.fromisoformat(data_day)
+        for label, days, shown in (("a day after the data", 1, False), ("a week after the data", 7, True)):
+            c2 = b.new_context()
+            p2 = c2.new_page()
+            p2.clock.set_fixed_time(datetime.datetime.combine(d0 + datetime.timedelta(days=days), datetime.time(22, 0),
+                                                               tzinfo=datetime.timezone.utc))
+            pw_guard.load(p2, dash); pw_guard.settled(p2)
+            ban = p2.evaluate("() => { const e = document.getElementById('stale-banner'); return {hidden: e.hidden, text: e.textContent} }")
+            want_day = d0.strftime("%A, %B ") + f"{d0.day}, {d0.year}"
+            ok = (not ban["hidden"] and f"from the close of {want_day}." in ban["text"]) if shown else ban["hidden"]
+            check(f"banner: {'shown' if shown else 'hidden'} {label} ({data_day})", ok, str(ban))
+            c2.close()
     else:
         check("dashboard: a header family link reaches the dashboard", False, str(targets))
     ctx.close()
