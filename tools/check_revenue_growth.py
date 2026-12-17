@@ -32,14 +32,15 @@ def check(name, ok, detail=""):
 
 
 class FakeTicker:
-    def __init__(self, revenue, **info):
+    def __init__(self, revenue, label="Total Revenue", extra=None, **info):
         dates = pd.bdate_range(end="2026-10-23", periods=80)
         n = len(dates)
         self.info = {"marketCap": 1e11, "currentPrice": 100.0, "grossMargins": 0.5, **info}
         self._bars = pd.DataFrame({"Close": [100.0] * n, "Adj Close": [100.0] * n, "High": [101.0] * n,
                                    "Low": [99.0] * n, "Volume": [1e6] * n}, index=dates)
+        rows = {label: revenue, **(extra or {})}
         self.quarterly_financials = pd.DataFrame(
-            {pd.Timestamp(k): [v * 1e9] for k, v in revenue.items()}, index=["Total Revenue"])
+            {pd.Timestamp(k): [rows[r][k] * 1e9 for r in rows] for k in revenue}, index=list(rows))
         self.quarterly_cashflow = pd.DataFrame()
         self.upgrades_downgrades = pd.DataFrame()
 
@@ -47,11 +48,11 @@ class FakeTicker:
         return self._bars
 
 
-def fetch(revenue, edgar_rev=None, **info):
+def fetch(revenue, edgar_rev=None, label="Total Revenue", extra=None, **info):
     """revenue: {quarter_end: $bn}, newest first as yfinance orders it."""
     edgar_ret = ({pd.Timestamp(k).date(): v * 1e9 for k, v in edgar_rev.items()}, "us-gaap:Revenues [USD]") \
         if edgar_rev else (None, "off in this check")
-    with patch("fetch_market.yf.Ticker", return_value=FakeTicker(revenue, **info)), \
+    with patch("fetch_market.yf.Ticker", return_value=FakeTicker(revenue, label, extra, **info)), \
          patch("edgar.quarterly_revenue", return_value=edgar_ret):
         return fetch_market.fetch_ticker_data("TST", [], ["x"], layer_tickers=["TST"])
 
@@ -93,6 +94,28 @@ def check_edgar_fill():
     check("revenue_source names EDGAR", r["revenue_source"].startswith("yfinance + EDGAR"), r["revenue_source"])
 
 
+def check_operating_revenue():
+    """Yahoo stopped filling Total Revenue around 2026-12-08 and kept Operating
+    Revenue (ledger R111): the run reads it rather than failing or going
+    without revenue; Total Revenue still wins when both are there."""
+    six = {"2026-06-30": 15.0, "2026-03-31": 13.0, "2025-12-31": 12.0,
+           "2025-09-30": 11.0, "2025-06-30": 10.0, "2025-03-31": 10.0}
+    gp = {k: v / 2 for k, v in six.items()}
+    r = fetch(six, label="Operating Revenue", extra={"Gross Profit": gp})
+    check("Operating Revenue alone gives YoY and acceleration (+50%, +30%)",
+          None not in (r["growth_curr"], r["growth_prev"]) and math.isclose(r["growth_curr"], 0.5, abs_tol=1e-4) and math.isclose(r["growth_prev"], 0.3, abs_tol=1e-4),
+          (r["growth_curr"], r["growth_prev"]))
+    check("Operating Revenue alone gives the gross-margin delta (0.0, not missing)",
+          r["gm_delta"] == 0.0 and "gm_delta" not in r["data_missing"], (r["gm_delta"], r["data_missing"]))
+    check("the revenue field counts as seen, so the format check passes",
+          "quarterly_financials.Total Revenue|Revenue|Operating Revenue" in r.get("_fields_seen", ()),
+          r.get("_fields_seen"))
+    both = fetch(six, extra={"Operating Revenue": {k: 1.0 for k in six}})   # flat: YoY 0 if read
+    check("Total Revenue is preferred over Operating Revenue when both exist",
+          math.isclose(both["growth_curr"], 0.5, abs_tol=1e-4) and both["revenue_source"].startswith("yfinance"),
+          both["growth_curr"])
+
+
 def check_growth_history():
     """Step 2: each run stores growth_curr at its quarter-end; next quarter the
     stored value is growth_prev when EDGAR has none. The same quarter dated a
@@ -126,6 +149,7 @@ def run():
     check_true_yoy()
     check_six_quarters()
     check_edgar_fill()
+    check_operating_revenue()
     check_growth_history()
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)}/{len(results)} checks passed")

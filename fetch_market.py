@@ -96,7 +96,7 @@ EXPECTED_FIELDS = (
     "info.currentPrice|regularMarketPrice",
     "info.grossMargins",
     "info.shortPercentOfFloat",
-    "quarterly_financials.Total Revenue|Revenue",
+    "quarterly_financials.Total Revenue|Revenue|Operating Revenue",
     "quarterly_financials.Gross Profit|GrossProfit",
     "quarterly_cashflow.Capital Expenditure|CapitalExpenditure",
     "quarterly_cashflow.Operating Cash Flow|OperatingCashFlow",
@@ -110,6 +110,23 @@ EXPECTED_FIELDS = (
 # the run until it's removed (ledger R48). Nothing else may be added here
 # without Ray's approval.
 KNOWN_FORMAT_BREAKS = {}   # the analyst break (ledger R35) was fixed by R45 item 1
+
+# Revenue rows in quarterly_financials, in order of preference. Yahoo stopped
+# filling Total Revenue for every company around 2026-12-08 (yfinance issues
+# #3083, #3095) while Operating Revenue stayed; for all 12 companies here it
+# gave the same YoY as the stored Total Revenue figures, and equals Gross
+# Profit + Cost Of Revenue in every quarter (ledger R111). Total Revenue stays
+# first, so it's used again if Yahoo restores it. Operating Revenue can differ
+# from total revenue for banks; none are tracked here.
+REVENUE_LABELS = ("Total Revenue", "Revenue", "Operating Revenue")
+
+
+def revenue_row(financials):
+    """The first revenue row of quarterly_financials in REVENUE_LABELS, or None."""
+    for label in REVENUE_LABELS:
+        if label in financials.index:
+            return financials.loc[label]
+    return None
 
 
 def require_columns(hist, columns, label):
@@ -620,31 +637,22 @@ def fetch_ticker_data(ticker: str, headlines: list, context_keywords: list,
         try:
             financials = t.quarterly_financials
             if financials is not None and not financials.empty:
-                rev_row = None
-                for label in ["Total Revenue", "Revenue"]:
-                    if label in financials.index:
-                        rev_row = financials.loc[label]
-                        break
+                rev_row = revenue_row(financials)
                 if rev_row is not None:
-                    seen.add("quarterly_financials.Total Revenue|Revenue")
+                    seen.add("quarterly_financials.Total Revenue|Revenue|Operating Revenue")
                     yf_rev = {pd.Timestamp(k).date(): float(v) for k, v in rev_row.dropna().items()}
                     revenue, revenue_source = merged_revenue(ticker, yf_rev)
                     growth_curr, growth_prev, growth_quarter = quarterly_yoy(revenue)
 
                 gm_row   = None
-                rev_row2 = None
                 for label in ["Gross Profit", "GrossProfit"]:
                     if label in financials.index:
                         gm_row = financials.loc[label]
                         seen.add("quarterly_financials.Gross Profit|GrossProfit")
                         break
-                for label in ["Total Revenue", "Revenue"]:
-                    if label in financials.index:
-                        rev_row2 = financials.loc[label]
-                        break
-                if gm_row is not None and rev_row2 is not None:
+                if gm_row is not None and rev_row is not None:
                     gm_cols  = gm_row.dropna()
-                    rev_cols = rev_row2.dropna()
+                    rev_cols = rev_row.dropna()
                     if len(gm_cols) >= 2 and len(rev_cols) >= 2:
                         gm_c = gm_cols.iloc[0] / rev_cols.iloc[0] if rev_cols.iloc[0] else 0
                         gm_p = gm_cols.iloc[1] / rev_cols.iloc[1] if rev_cols.iloc[1] else 0
@@ -658,14 +666,12 @@ def fetch_ticker_data(ticker: str, headlines: list, context_keywords: list,
         if growth_curr is None:
             try:
                 if financials is not None and not financials.empty:
-                    for label in ["Total Revenue", "Revenue"]:
-                        if label in financials.index:
-                            rev_row = financials.loc[label]
-                            rev_vals = [v for v in rev_row.values
-                                        if v is not None and str(v) != "nan" and v == v]
-                            if rev_vals:
-                                revenue_quarterly = float(rev_vals[0])
-                            break
+                    rev_row = revenue_row(financials)
+                    if rev_row is not None:
+                        rev_vals = [v for v in rev_row.values
+                                    if v is not None and str(v) != "nan" and v == v]
+                        if rev_vals:
+                            revenue_quarterly = float(rev_vals[0])
             except Exception:
                 pass
             growth_curr = info.get("revenueGrowth")
