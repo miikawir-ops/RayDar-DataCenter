@@ -475,6 +475,24 @@ def score_news_velocity(
     return round(min(weighted_hits, 20.0) / 2.0, 1)
 
 
+def margin_delta(gm_row, rev_row):
+    """Gross-margin change between the two newest quarters with both gross
+    profit and revenue, matched by date; None unless they are adjacent
+    quarters (75-105 days apart, as in quarterly_yoy). The old code took each
+    row's two newest non-empty columns, so a missing middle quarter compared
+    non-adjacent quarters (DLR: Q3 2026 against Q1 2026), and a gap in one
+    row only could divide one quarter's profit by another's revenue (ledger
+    R112)."""
+    gp  = {pd.Timestamp(k).date(): float(v) for k, v in gm_row.dropna().items()}
+    rev = {pd.Timestamp(k).date(): float(v) for k, v in rev_row.dropna().items()}
+    ends = sorted(set(gp) & set(rev), reverse=True)
+    if len(ends) < 2 or not 75 <= (ends[0] - ends[1]).days <= 105:
+        return None
+    gm_c = gp[ends[0]] / rev[ends[0]] if rev[ends[0]] else 0
+    gm_p = gp[ends[1]] / rev[ends[1]] if rev[ends[1]] else 0
+    return round(gm_c - gm_p, 4)
+
+
 def merged_revenue(ticker: str, yf_revenue: dict) -> tuple:
     """({quarter_end: revenue}, source). EDGAR fills the quarters yfinance
     lacks (older ones for acceleration, and a newest one yfinance leaves
@@ -651,12 +669,7 @@ def fetch_ticker_data(ticker: str, headlines: list, context_keywords: list,
                         seen.add("quarterly_financials.Gross Profit|GrossProfit")
                         break
                 if gm_row is not None and rev_row is not None:
-                    gm_cols  = gm_row.dropna()
-                    rev_cols = rev_row.dropna()
-                    if len(gm_cols) >= 2 and len(rev_cols) >= 2:
-                        gm_c = gm_cols.iloc[0] / rev_cols.iloc[0] if rev_cols.iloc[0] else 0
-                        gm_p = gm_cols.iloc[1] / rev_cols.iloc[1] if rev_cols.iloc[1] else 0
-                        gm_delta = round(gm_c - gm_p, 4)
+                    gm_delta = margin_delta(gm_row, rev_row)
         except Exception as e:
             log.debug(f"  {ticker} quarterly error: {e}")
 

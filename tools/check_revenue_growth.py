@@ -116,6 +116,27 @@ def check_operating_revenue():
           both["growth_curr"])
 
 
+def check_margin_delta():
+    """gm_delta compares adjacent quarters only (ledger R112): a missing middle
+    quarter (DLR: no Q2 2026) leaves it missing instead of comparing Q3 with Q1,
+    and gross profit is divided by the same quarter's revenue."""
+    dlr = {"2026-09-30": 1.9024, "2026-03-31": 1.6352, "2025-12-31": 1.6347,
+           "2025-09-30": 1.5772, "2025-06-30": 1.4932}
+    gp = {k: v * 0.5 for k, v in dlr.items()}
+    gp["2026-09-30"] = 1.9024 * 0.48
+    r = fetch(dlr, extra={"Gross Profit": gp})
+    check("a missing middle quarter leaves gm_delta missing (old code: Q3 vs Q1, -0.02)",
+          r["gm_delta"] is None and "gm_delta" in r["data_missing"], (r["gm_delta"], r["data_missing"]))
+    six = {"2026-06-30": 15.0, "2026-03-31": 13.0, "2025-12-31": 12.0,
+           "2025-09-30": 11.0, "2025-06-30": 10.0, "2025-03-31": 10.0}
+    gp = {"2026-06-30": NAN, "2026-03-31": 6.5, "2025-12-31": 4.8,
+          "2025-09-30": 4.4, "2025-06-30": 4.0, "2025-03-31": 4.0}
+    r = fetch(six, extra={"Gross Profit": gp})
+    want = round(6.5 / 13.0 - 4.8 / 12.0, 4)
+    check("gross profit is divided by the same quarter's revenue (Q1 vs Q4 when Q2's profit is blank)",
+          r["gm_delta"] is not None and math.isclose(r["gm_delta"], want, abs_tol=1e-4), (r["gm_delta"], want))
+
+
 def check_growth_history():
     """Step 2: each run stores growth_curr at its quarter-end; next quarter the
     stored value is growth_prev when EDGAR has none. The same quarter dated a
@@ -150,6 +171,7 @@ def run():
     check_six_quarters()
     check_edgar_fill()
     check_operating_revenue()
+    check_margin_delta()
     check_growth_history()
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)}/{len(results)} checks passed")
