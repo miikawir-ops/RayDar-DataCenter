@@ -1008,7 +1008,9 @@ def check_regime_label(tmp):
     market_data = {"sub_layers": {lid: [fixture_ticker(lid[:4].upper())] for lid in layers},
                    "meta": {"generic_feed_failures": [], "session": "2026-10-06",
                             "sessions": [s.isoformat() for s in SESSIONS if s <= D("2026-10-06")]}}
-    cases = [("VIX 25 alone", {"vix": 25.0, "yield_10y_change": None, "nasdaq_vs_spx_20d": None},
+    cases = [("VIX 15 alone", {"vix": 15.0, "yield_10y_change": None, "nasdaq_vs_spx_20d": None},
+              "Market regime: Risk-On · scores × 1.00 · no risk or caution signals"),
+             ("VIX 25 alone", {"vix": 25.0, "yield_10y_change": None, "nasdaq_vs_spx_20d": None},
               "Market regime: Risk-On · scores × 1.00 · 1 caution signal (VIX)"),
              ("VIX 35 alone", {"vix": 35.0, "yield_10y_change": None, "nasdaq_vs_spx_20d": None},
               "Market regime: Neutral · scores × 0.85 · 1 risk signal (VIX)"),
@@ -1025,6 +1027,11 @@ def check_regime_label(tmp):
         page = open("index.html", encoding="utf-8").read()
         m = re.search(r'<div class="reg-pill" tabindex="0">(.*?)\n\s*<div class="reg-tooltip">', page, re.S)
         shown = m.group(1).strip() if m else None
+        cols = re.findall(r'<div class="hm-note" style="color:(#[0-9A-F]{6})">', page)[:3]
+        want_cols = {"VIX 15 alone": ["#C8D4E8", "#888780", "#888780"], "VIX 25 alone": ["#FAC775", "#888780", "#888780"], "VIX 35 alone": ["#E24B4A", "#888780", "#888780"],
+                     "VIX 35 + yield +120 bps": ["#E24B4A", "#E24B4A", "#888780"],
+                     "all three missing": ["#888780", "#888780", "#888780"]}[name]
+        check(f"regime cards, {name}: colours follow the rule's lines (R113)", cols == want_cols, str(cols))
         mult, regime = ScoreEngine(macro).get_macro_multiplier([])
         used = {(t["regime"], t["multiplier"]) for l in scored.values() for t in (l.get("all_tickers") or [])}
         check(f"regime label, {name}: the page shows the regime the scores used ({want})",

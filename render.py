@@ -600,19 +600,25 @@ def generate_dashboard(scored_data: dict, macro_data: dict, market_data: dict = 
     # ledger R112), not the sign of the move; the colours are unchanged.
     vix_note    = ("No data" if vix is None else "High fear, above the 30 line" if vix > 30
                    else "Elevated, above the 20 line" if vix > 20 else "Low fear, below the 20 line")
-    vix_col     = "#C0DD97" if (vix is not None and vix < 20) else ("#FAC775" if vix is not None else "#888780")
+    # Card colours follow the regime rule's lines, as the pill does (R113):
+    # neutral below the caution line, amber above it, red above the risk line.
+    from score_engine import macro_signals
+    level   = dict(macro_signals(macro_data))
+    sig_col = lambda value, name: ("#888780" if value is None else
+                                   {"risk": "#E24B4A", "caution": "#FAC775"}.get(level.get(name), "#C8D4E8"))
+    vix_col     = sig_col(vix, "VIX")
 
     yield_disp  = f"{yield_ch:+.1f}" if yield_ch is not None else "—"
     yield_note  = ("no data" if yield_ch is None else "falling" if yield_ch < 0 else "unchanged" if yield_ch == 0
                    else "rising, above the 100 bps line" if yield_ch > 100 else "rising, above the 50 bps line" if yield_ch > 50
                    else "rising, below the 50 bps line")
-    yield_col   = "#C0DD97" if (yield_ch is not None and yield_ch < 0) else ("#FAC775" if yield_ch is not None else "#888780")
+    yield_col   = sig_col(yield_ch, "10Y yield")
 
     nasdaq_disp = f"{nasdaq_r:+.1f}%" if nasdaq_r is not None else "—"
     nasdaq_note = ("No data" if nasdaq_raw is None else "Tech leading" if nasdaq_raw > 0 else "Level with the S&amp;P 500" if nasdaq_raw == 0
                    else "Tech lagging, above the 5 pp line" if nasdaq_raw < -0.05 else "Tech lagging, above the 2 pp line" if nasdaq_raw < -0.02
                    else "Tech lagging, below the 2 pp line")
-    nasdaq_col  = "#C0DD97" if (nasdaq_r is not None and nasdaq_r > 0) else ("#FAC775" if nasdaq_r is not None else "#888780")
+    nasdaq_col  = sig_col(nasdaq_raw, "NASDAQ lag")
 
     total_tickers = sum(len(v) for v in market_data.get("sub_layers", {}).values())
 
