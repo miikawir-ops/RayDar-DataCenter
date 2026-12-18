@@ -621,6 +621,12 @@ def generate_dashboard(scored_data: dict, macro_data: dict, market_data: dict = 
     # The session the scores belong to, next to when they were fetched (R42).
     fetch_note   = (f"Data: close of {day_label(session)} · fetched {time_str} UTC · "
                     "Quarterly financials are the latest reported quarter and can be several months old")
+    # Companies scored without this session's price bar (R101 allows up to
+    # half): named until a later run fills them, i.e. until the next render (R114).
+    no_bar       = market_data["meta"].get("no_session_bar") or []
+    price_gap_html = (f'<div class="fetch-note price-gap" role="status" style="margin-bottom:8px;color:#854F0B">'
+                      f'Prices incomplete for {len(no_bar)} of {market_data["meta"].get("companies_fetched") or "?"} companies '
+                      f'({", ".join(no_bar)}); the next run will update them.</div>') if no_bar else ""
 
     vix          = macro_data.get("vix")
     yield_ch     = macro_data.get("yield_10y_change")
@@ -1076,6 +1082,7 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     </div>
   </div>
   <div class="fetch-note" style="margin-bottom:8px;color:#6A7A9A">{fetch_note}</div>
+  {price_gap_html}
   {method_note_html}
   {single_day_html}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">

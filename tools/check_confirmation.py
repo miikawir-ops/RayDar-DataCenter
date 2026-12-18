@@ -584,6 +584,9 @@ def check_session_dating():
     one = [t for ts in out["sub_layers"].values() for t in ts if t["ticker"] == tickers[0]]
     check("run: one company without the session's bar is missing its prices, the run goes on",
           one and one[0]["price"] is None and "_session_bar" not in one[0], str(one and one[0].get("data_missing")))
+    check("run: the meta names the company without the session's bar, out of all fetched (R114)",
+          out["meta"].get("no_session_bar") == [tickers[0]] and out["meta"].get("companies_fetched") == len(tickers),
+          str({k: out["meta"].get(k) for k in ("no_session_bar", "companies_fetched")}))
 
     # stage_fetch: the run-level error isn't swallowed into an empty page, and an older session is refused.
     real_rp, real_load = fetch_market.run_pipeline, render.load_scores_history
@@ -993,6 +996,27 @@ def check_rendered_note(tmp, shots):
     check("page, no history: every note says 'Latest session only' and names nothing",
           all(l.get("note") == "Latest session only — not yet confirmed (0 of 2 earlier sessions stored)" for l in js),
           json.dumps([l.get("note") for l in js]))
+    check("page: no incomplete-price notice when every company has the session's bar (R114)",
+          "Prices incomplete" not in html and "price-gap" not in html)
+
+    # R114: companies published without the session's bar are named on the page.
+    gap_data = dict(market_data, meta=dict(market_data["meta"], no_session_bar=["CIEN", "VRT"], companies_fetched=12))
+    render.generate_dashboard(main.stage_score(gap_data, macro), macro, gap_data, None)
+    html = open("index.html", encoding="utf-8").read()
+    check("page: the incomplete-price notice names the count and the companies (R114)",
+          "Prices incomplete for 2 of 12 companies (CIEN, VRT); the next run will update them." in html)
+    if shots:
+        from playwright.sync_api import sync_playwright
+        out = os.path.join(shots, "price-gap-notice-1280.png")
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            pg = b.new_page(viewport={"width": 1280, "height": 900})
+            pg.goto("file:///" + os.path.join(tmp, "index.html").replace("\\", "/"))
+            box = pg.locator(".price-gap").bounding_box()
+            pg.screenshot(path=out, full_page=True,
+                          clip={"x": 0, "y": max(0, box["y"] - 120), "width": 1280, "height": 300})
+            b.close()
+        print(f"     screenshot: {out}")
 
 
 def check_regime_label(tmp):

@@ -993,6 +993,10 @@ def run_pipeline(portfolio_file: str = "portfolio.json", session: datetime.date 
         "sub_layers": results,
         "meta": {
             "generic_feed_failures": failed_generic_feeds,
+            # Companies scored without this session's bar (under the cutoff
+            # above); the page names them until a later run fills them (R114).
+            "no_session_bar":        no_bar,
+            "companies_fetched":     len(fetched),
         },
     }
 
