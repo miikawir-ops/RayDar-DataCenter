@@ -498,17 +498,26 @@ def reduced_input_notes(scored_tickers: list) -> list:
     return out
 
 
-def _history_js_data(history: list, scored_data: dict) -> str:
+def _history_js_data(history: list, scored_data: dict, session: str = None) -> str:
+    """90 calendar days for the heat trail. Each day's status (ledger R113):
+    "data" (a stored session), "lost" (a trading day between the first stored
+    session and this run's session with nothing stored: a run failed or never
+    ran), "closed" (weekend or NYSE holiday) or "pending" (before the history
+    began, or not yet closed)."""
     layer_ids = list(scored_data.keys())
     date_map  = {e["date"]: e.get("scores", {}) for e in history}
     boundary  = method_boundary(history)
     today     = datetime.datetime.now().date()
+    first     = min(date_map) if date_map else None
     days_out  = []
     for i in range(89, -1, -1):
         d     = today - datetime.timedelta(days=i)
         d_str = d.strftime("%Y-%m-%d")
+        trading = d.weekday() < 5 and d_str not in NYSE_HOLIDAYS
+        status = ("data" if d_str in date_map else "closed" if not trading
+                  else "lost" if first and session and first < d_str < session else "pending")
         day_data = {"date": d_str, "label": d.strftime("%b %d"), "short": d.strftime("%d"), "layers": {},
-                    "method_boundary": d_str == boundary}
+                    "method_boundary": d_str == boundary, "status": status, "trading": trading}
         scores = date_map.get(d_str, {})
         for lid in layer_ids:
             day_data["layers"][lid] = scores[lid].get("color", "none") if lid in scores else "none"
@@ -648,7 +657,7 @@ def generate_dashboard(scored_data: dict, macro_data: dict, market_data: dict = 
     total_tickers = sum(len(v) for v in market_data.get("sub_layers", {}).values())
 
     layers_js  = _chain_js_data(scored_data, market_data, yesterday)
-    history_js = _history_js_data(full_history, scored_data)
+    history_js = _history_js_data(full_history, scored_data, session)
     capex_js   = _capex_js_data(capex_data)
     has_yesterday = "true" if yesterday else "false"
     # Only while at least one card is in the insufficient-history branch (not
@@ -786,6 +795,8 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
               box-shadow:0 1px 4px rgba(12,68,124,.2)}}
 .heat-day{{font-size:11px;color:#B4B2A9;text-align:center}}
 .heat-cell{{height:18px;border-radius:3px}}
+/* A lost session (R113): hatched, unlike a weekend's plain grey. */
+.heat-lost{{background:repeating-linear-gradient(135deg,#C9C4B5 0 2px,#F7F5EF 2px 5px)!important;outline:0.5px solid #C9C4B5;outline-offset:-0.5px}}
 .meth-trigger{{display:flex;justify-content:space-between;align-items:center;
                cursor:pointer;padding:14px 16px;background:#E6F1FB;
                border:2px solid #378ADD;border-radius:10px;margin-bottom:4px;
@@ -1631,11 +1642,15 @@ function buildHeat() {{
   if (!g) return;
   g.innerHTML = "";
   const days    = currentHeatDays;
-  const slice   = HISTORY.days.slice(HISTORY.days.length - days);
+  // 7 days = the last 7 trading days up to the data's session, lost ones
+  // included as gaps (R113); 30 and 90 are calendar days.
+  const slice   = days === 7
+    ? HISTORY.days.filter(day => day.trading && day.date <= DATA_SESSION).slice(-7)
+    : HISTORY.days.slice(HISTORY.days.length - days);
   // 30 and 90 days shrink to the card's width instead of widening the page
   // on phones (ledger R102: 90 days was 403px too wide at 390px).
   const cellMin = days<=7?"32px":"0px";
-  g.style.gridTemplateColumns = `56px repeat(${{days}}, minmax(${{cellMin}},1fr))`;
+  g.style.gridTemplateColumns = `56px repeat(${{slice.length}}, minmax(${{cellMin}},1fr))`;
   g.classList.toggle("heat-grid--dense", days > 7);
 
   g.appendChild(document.createElement("div"));
@@ -1648,22 +1663,7 @@ function buildHeat() {{
     g.appendChild(d);
   }});
 
-  const displaySlice = days === 7
-    ? slice.filter(day => HISTORY.layer_ids.some(lid => day.layers[lid] && day.layers[lid] !== "none"))
-    : slice;
-
-  if (days === 7 && displaySlice.length !== slice.length) {{
-    g.style.gridTemplateColumns = `56px repeat(${{displaySlice.length}}, minmax(32px,1fr))`;
-    g.innerHTML = "";
-    g.appendChild(document.createElement("div"));
-    displaySlice.forEach((day,i) => {{
-      const d = document.createElement("div");
-      d.className = "heat-day";
-      d.style.fontSize = "11px";
-      d.textContent = day.short;
-      g.appendChild(d);
-    }});
-  }}
+  const displaySlice = slice;
 
   LAYERS.forEach((l) => {{
     const lbl = document.createElement("div");
@@ -1679,10 +1679,14 @@ function buildHeat() {{
       if (realColor && realColor !== "none") {{
         displayColor = colorFromName(realColor);
         cell.title = `${{l.n1}} · ${{day.label}} · ${{realColor}}`;
+      }} else if (day.status === "lost") {{
+        // Never filled with another day's colour (R113): a gap, marked as one.
+        displayColor = "#F7F5EF";
+        cell.classList.add("heat-lost");
+        cell.title = `${{l.n1}} · ${{day.label}} · Session not recorded (data outage)`;
       }} else {{
-        displayColor = days === 7 ? colorFromName(l.color) : "#EDEAE0";
-        cell.style.opacity = days === 7 ? "0.4" : "1";
-        cell.title = `${{l.n1}} · ${{day.label}} · ${{days===7?"estimated":"no data yet"}}`;
+        displayColor = "#EDEAE0";
+        cell.title = `${{l.n1}} · ${{day.label}} · no data yet`;
       }}
       if (day.method_boundary) {{
         cell.style.borderRight = "2px dashed #888780";

@@ -1144,8 +1144,27 @@ def check_dashboard_page(tmp):
         b.close()
 
 
-def check_reduced_inputs():
-    """R113: the card's reduced-input note."""
+def check_heat_and_reduced():
+    """R113: the heat trail's day statuses (a lost session is not a weekend and
+    never borrows a colour) and the card's reduced-input note."""
+    import datetime as dt
+    today = dt.date.today()
+    days = [today - dt.timedelta(days=i) for i in range(40, 0, -1)]
+    trading = [d for d in days if d.weekday() < 5 and d.isoformat() not in render.NYSE_HOLIDAYS]
+    stored = [trading[0], trading[1], trading[-1]]          # everything between is lost
+    hist = [{"date": d.isoformat(), "scores": {"cooling": {"color": "Green", "score": 30}}} for d in stored]
+    js = json.loads(render._history_js_data(hist, {"cooling": {}}, trading[-1].isoformat()))
+    st = {d["date"]: d["status"] for d in js["days"]}
+    lost = [d.isoformat() for d in trading[2:-1]]
+    weekend = next(d.isoformat() for d in days if d.weekday() == 5)
+    check("heat: trading days between stored sessions are 'lost', weekends 'closed', after the session 'pending'",
+          all(st[x] == "lost" for x in lost) and st[weekend] == "closed"
+          and all(st[d.isoformat()] == "data" for d in stored)
+          and all(st[d["date"]] == "pending" for d in js["days"] if d["date"] > trading[-1].isoformat() and d["trading"]),
+          str({k: v for k, v in st.items() if k >= days[0].isoformat()})[:300])
+    src = open(render.__file__, encoding="utf-8").read()
+    check("heat: no 'estimated' fill, lost sessions titled 'Session not recorded (data outage)' (R113)",
+          "estimated" not in src and "Session not recorded (data outage)" in src and "heat-lost" in src)
     notes = render.reduced_input_notes([
         {"ticker": "DLR", "data_missing": ["growth_prev", "gm_delta", "capex_div"]},
         {"ticker": "EQIX", "data_missing": []},
@@ -1176,7 +1195,7 @@ def run(shots):
         check_rendered_note(tmp, shots)
         check_dashboard_page(tmp)
         check_regime_label(tmp)
-        check_reduced_inputs()
+        check_heat_and_reduced()
     finally:
         os.chdir(cwd)
         render.SCORES_HISTORY_FILE = real_file

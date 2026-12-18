@@ -375,6 +375,25 @@ def suite_hub(b, run):
             ok = (not ban["hidden"] and f"from the close of {want_day}." in ban["text"]) if shown else ban["hidden"]
             check(f"banner: {'shown' if shown else 'hidden'} {label} ({data_day})", ok, str(ban))
             c2.close()
+        # Heat trail (R113): 7 days = the last 7 trading days up to the data's
+        # session; a lost session is hatched and titled as one in every view,
+        # never filled with another day's colour; weekends keep plain grey.
+        for n in (7, 30, 90):
+            h = pg.evaluate("""n => { setHeatDays(n);
+              const want = n === 7 ? HISTORY.days.filter(d => d.trading && d.date <= DATA_SESSION).slice(-7) : HISTORY.days.slice(-n);
+              const cells = [...document.querySelectorAll('#heat .heat-cell')], cols = want.length;
+              const rows = cells.length / cols, bad = [];
+              cells.forEach((c, i) => { const day = want[i % cols];
+                const lost = day.status === 'lost', hatched = c.classList.contains('heat-lost');
+                if (lost !== hatched || lost !== c.title.endsWith('Session not recorded (data outage)') || /estimated/.test(c.title)
+                    || (day.status === 'closed' && getComputedStyle(c).backgroundImage !== 'none')) bad.push(c.title); });
+              return {cols, rows, days: document.querySelectorAll('#heat .heat-day').length, bad: bad.slice(0, 3),
+                      lost: want.filter(d => d.status === 'lost').length, allTrading: want.every(d => d.trading)} }""", n)
+            ok = h["rows"] == len(pg.evaluate("() => LAYERS")) and h["days"] == h["cols"] and not h["bad"]
+            if n == 7:
+                ok = ok and h["cols"] <= 7 and h["allTrading"]
+            check(f"heat {n}d: lost sessions hatched and titled 'Session not recorded (data outage)', no estimated fill ({h['lost']} lost shown)",
+                  ok, str(h))
     else:
         check("dashboard: a header family link reaches the dashboard", False, str(targets))
     ctx.close()
