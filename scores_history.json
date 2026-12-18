@@ -1850,5 +1850,55 @@
         }
       }
     }
+  },
+  {
+    "date": "2026-12-17",
+    "time": "00:28",
+    "run_at": "2026-12-18T00:28:37+00:00",
+    "model_version": 3,
+    "scores": {
+      "cooling": {
+        "score": 52.03,
+        "color": "Orange",
+        "ratings": {
+          "VRT": "A"
+        }
+      },
+      "networking": {
+        "score": 43.3,
+        "color": "Green",
+        "ratings": {
+          "ANET": "A",
+          "CSCO": "B"
+        }
+      },
+      "optical": {
+        "score": 47.43,
+        "color": "Orange",
+        "ratings": {
+          "CIEN": "B",
+          "LITE": "A",
+          "COHR": "B",
+          "GLW": "B"
+        }
+      },
+      "compute": {
+        "score": 61.12,
+        "color": "Orange",
+        "ratings": {
+          "SMCI": "A",
+          "DELL": "A",
+          "HPE": "B"
+        }
+      },
+      "colocation": {
+        "score": 37.6,
+        "color": "Blue",
+        "ratings": {
+          "EQIX": "C",
+          "DLR": null
+        }
+      }
+    }
   }
 ]
