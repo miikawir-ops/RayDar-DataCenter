@@ -10859,7 +10859,7 @@
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "colocation",
   "ticker": "DLR",
   "score": 45.81,
@@ -10887,7 +10887,7 @@
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "colocation",
   "ticker": "EQIX",
   "score": 32.37,
@@ -10911,15 +10911,15 @@
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "compute",
   "ticker": "DELL",
-  "score": 64.71,
-  "color": "Orange",
+  "score": 65.26,
+  "color": "Red",
   "accel": 83.18,
   "constraints": 53.22,
-  "smart": 0.0,
-  "raw_composite": 64.71,
+  "smart": 3.69,
+  "raw_composite": 65.26,
   "fund_delta": 0.4568,
   "regime": "Risk-On",
   "multiplier": 1.0,
@@ -10929,26 +10929,21 @@
    "constraints",
    "smart_money"
   ],
-  "missing_fields": [
-   "vol_spike",
-   "price_momentum",
-   "price_30d_return",
-   "peer_outperformance"
-  ],
-  "data_status": "Reduced input — missing: vol_spike, price_momentum, price_30d_return, peer_outperformance",
+  "missing_fields": [],
+  "data_status": "Full",
   "model_version": 3
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "compute",
   "ticker": "HPE",
-  "score": 47.67,
+  "score": 48.13,
   "color": "Orange",
   "accel": 67.74,
   "constraints": 18.16,
-  "smart": 0.0,
-  "raw_composite": 47.67,
+  "smart": 3.13,
+  "raw_composite": 48.13,
   "fund_delta": 0.1661,
   "regime": "Risk-On",
   "multiplier": 1.0,
@@ -10958,18 +10953,13 @@
    "constraints",
    "smart_money"
   ],
-  "missing_fields": [
-   "vol_spike",
-   "price_momentum",
-   "price_30d_return",
-   "peer_outperformance"
-  ],
-  "data_status": "Reduced input — missing: vol_spike, price_momentum, price_30d_return, peer_outperformance",
+  "missing_fields": [],
+  "data_status": "Full",
   "model_version": 3
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "compute",
   "ticker": "SMCI",
   "score": 55.28,
@@ -10995,15 +10985,15 @@
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "cooling",
   "ticker": "VRT",
-  "score": 51.1,
+  "score": 52.03,
   "color": "Orange",
   "accel": 74.57,
   "constraints": 13.14,
-  "smart": 0.0,
-  "raw_composite": 51.1,
+  "smart": 6.23,
+  "raw_composite": 52.03,
   "fund_delta": 0.3706,
   "regime": "Risk-On",
   "multiplier": 1.0,
@@ -11013,26 +11003,21 @@
    "constraints",
    "smart_money"
   ],
-  "missing_fields": [
-   "vol_spike",
-   "price_momentum",
-   "price_30d_return",
-   "peer_outperformance"
-  ],
-  "data_status": "Reduced input — missing: vol_spike, price_momentum, price_30d_return, peer_outperformance",
+  "missing_fields": [],
+  "data_status": "Full",
   "model_version": 3
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "networking",
   "ticker": "ANET",
-  "score": 53.54,
+  "score": 54.99,
   "color": "Orange",
   "accel": 75.8,
   "constraints": 21.36,
-  "smart": 0.0,
-  "raw_composite": 53.54,
+  "smart": 9.67,
+  "raw_composite": 54.99,
   "fund_delta": 0.2076,
   "regime": "Risk-On",
   "multiplier": 1.0,
@@ -11042,18 +11027,13 @@
    "constraints",
    "smart_money"
   ],
-  "missing_fields": [
-   "vol_spike",
-   "price_momentum",
-   "price_30d_return",
-   "peer_outperformance"
-  ],
-  "data_status": "Reduced input — missing: vol_spike, price_momentum, price_30d_return, peer_outperformance",
+  "missing_fields": [],
+  "data_status": "Full",
   "model_version": 3
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "networking",
   "ticker": "CSCO",
   "score": 37.2,
@@ -11077,7 +11057,7 @@
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "optical",
   "ticker": "CIEN",
   "score": 35.78,
@@ -11101,7 +11081,7 @@
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "optical",
   "ticker": "COHR",
   "score": 48.95,
@@ -11127,7 +11107,7 @@
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "optical",
   "ticker": "GLW",
   "score": 40.92,
@@ -11151,15 +11131,15 @@
  },
  {
   "session": "2026-12-17",
-  "run_at": "2026-12-18T02:41:12+00:00",
+  "run_at": "2026-12-18T06:44:26+00:00",
   "sub_layer": "optical",
   "ticker": "LITE",
-  "score": 62.67,
+  "score": 63.75,
   "color": "Orange",
   "accel": 83.57,
   "constraints": 40.34,
-  "smart": 1.87,
-  "raw_composite": 62.67,
+  "smart": 9.11,
+  "raw_composite": 63.75,
   "fund_delta": 0.2719,
   "regime": "Risk-On",
   "multiplier": 1.0,
@@ -11169,13 +11149,8 @@
    "constraints",
    "smart_money"
   ],
-  "missing_fields": [
-   "vol_spike",
-   "price_momentum",
-   "price_30d_return",
-   "peer_outperformance"
-  ],
-  "data_status": "Reduced input — missing: vol_spike, price_momentum, price_30d_return, peer_outperformance",
+  "missing_fields": [],
+  "data_status": "Full",
   "model_version": 3
  }
 ]
