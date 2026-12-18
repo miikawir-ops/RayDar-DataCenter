@@ -1144,6 +1144,18 @@ def check_dashboard_page(tmp):
         b.close()
 
 
+def check_reduced_inputs():
+    """R113: the card's reduced-input note."""
+    notes = render.reduced_input_notes([
+        {"ticker": "DLR", "data_missing": ["growth_prev", "gm_delta", "capex_div"]},
+        {"ticker": "EQIX", "data_missing": []},
+        {"ticker": "VRT", "data_missing": ["gm_delta"]},
+        {"ticker": "GLW", "data_missing": ["gross_margin", "peer_outperformance", "macro_vix", "price_act"]}])
+    check("card: reduced-input note in plain words for re-weighted inputs only (R113)",
+          notes == ["DLR: revenue acceleration, margin change and capex-to-cash-flow ratio not measured, score uses the other inputs.",
+                    "VRT: margin change not measured, score uses the other inputs."], str(notes))
+
+
 def run(shots):
     cwd = os.getcwd()
     tmp = tempfile.mkdtemp(prefix="check_confirmation_")
@@ -1164,6 +1176,7 @@ def run(shots):
         check_rendered_note(tmp, shots)
         check_dashboard_page(tmp)
         check_regime_label(tmp)
+        check_reduced_inputs()
     finally:
         os.chdir(cwd)
         render.SCORES_HISTORY_FILE = real_file

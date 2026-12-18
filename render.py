@@ -458,6 +458,7 @@ def _chain_js_data(scored_data: dict, market_data: dict, yesterday: dict) -> str
             "delta_score": delta_score, "prev_color": prev_color, "color_changed": color_changed,
             "note": layer_result.get("confirm_note") or "",
             "floor": layer_result.get("leader_floor"),
+            "reduced": reduced_input_notes(layer_result.get("all_tickers") or []),
             "tickers": tickers_out,
             "divergence": divergence, "divergence_msg": divergence_msg,
         })
@@ -471,6 +472,30 @@ def method_boundary(history: list):
     """The last session stored under an older MODEL_VERSION (ISO date), or None."""
     old = [e["date"] for e in history if e.get("date") and e.get("model_version") != MODEL_VERSION]
     return max(old) if old else None
+
+
+# The engine inputs whose absence re-weights a score over the remaining ones
+# (score_engine: acceleration, constraints and smart-money components), in
+# plain words for the card's reduced-input note (ledger R113). Other missing
+# markers only skip a bonus, a damper or a warning, so they're not listed.
+REWEIGHTED_INPUTS = {
+    "growth_curr": "revenue growth", "growth_prev": "revenue acceleration", "gm_delta": "margin change",
+    "news_velocity": "news count", "capex_div": "capex-to-cash-flow ratio",
+    "vol_spike": "volume spike", "analyst_upgrades": "analyst upgrades", "short_int_change": "short-interest change",
+    "price_momentum": "price momentum", "price_30d_return": "30-day return",
+}
+
+
+def reduced_input_notes(scored_tickers: list) -> list:
+    """One line per company whose score rests on re-weighted inputs, e.g.
+    "DLR: margin change not measured, score uses the other inputs." (R113)."""
+    out = []
+    for t in scored_tickers:
+        gone = [name for key, name in REWEIGHTED_INPUTS.items() if key in (t.get("data_missing") or [])]
+        if gone:
+            names = gone[0] if len(gone) == 1 else ", ".join(gone[:-1]) + " and " + gone[-1]
+            out.append(f"{t.get('ticker', '?')}: {names} not measured, score uses the other inputs.")
+    return out
 
 
 def _history_js_data(history: list, scored_data: dict) -> str:
@@ -1452,6 +1477,7 @@ function buildChain() {{
       <div class="lyr-bar"><div class="lyr-fill" style="width:${{pct}}%;background:${{c.border}}"></div></div>
       <div class="lyr-meta">News ${{l.news_vel != null ? l.news_vel : "—"}} hits · <span title="Revenue acceleration of the sub-layer's top-scoring company (YoY change vs the prior quarter), not price momentum">Rev. acceleration ${{l.momentum_label}}</span></div>
       ${{l.floor ? `<div class="lyr-note">Score set by the leader floor (${{l.floor}}).</div>` : ""}}
+      ${{(l.reduced || []).length ? `<div class="lyr-note lyr-reduced">${{l.reduced.join("<br>")}}</div>` : ""}}
       ${{l.note ? `<div class="lyr-note">${{l.note}}</div>` : ""}}
       <div style="display:flex;gap:3px;margin-bottom:4px;flex-wrap:wrap">
         ${{top3.map(t => {{
