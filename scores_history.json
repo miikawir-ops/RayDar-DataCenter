@@ -2253,19 +2253,19 @@
   },
   {
     "date": "2026-12-31",
-    "time": "01:57",
-    "run_at": "2027-01-02T01:57:13+00:00",
+    "time": "03:40",
+    "run_at": "2027-01-02T03:40:52+00:00",
     "model_version": 3,
     "scores": {
       "cooling": {
-        "score": 52.3,
+        "score": 52.86,
         "color": "Orange",
         "ratings": {
           "VRT": "A"
         }
       },
       "networking": {
-        "score": 40.41,
+        "score": 40.61,
         "color": "Orange",
         "ratings": {
           "ANET": "A",
@@ -2273,7 +2273,7 @@
         }
       },
       "optical": {
-        "score": 41.51,
+        "score": 41.69,
         "color": "Orange",
         "ratings": {
           "CIEN": "B",
@@ -2283,7 +2283,7 @@
         }
       },
       "compute": {
-        "score": 59.89,
+        "score": 60.01,
         "color": "Orange",
         "ratings": {
           "SMCI": "A",
@@ -2292,7 +2292,7 @@
         }
       },
       "colocation": {
-        "score": 35.1,
+        "score": 35.44,
         "color": "Green",
         "ratings": {
           "EQIX": "C",
