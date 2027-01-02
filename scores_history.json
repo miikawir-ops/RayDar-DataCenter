@@ -2253,8 +2253,8 @@
   },
   {
     "date": "2026-12-31",
-    "time": "03:59",
-    "run_at": "2027-01-01T03:59:36+00:00",
+    "time": "01:57",
+    "run_at": "2027-01-02T01:57:13+00:00",
     "model_version": 3,
     "scores": {
       "cooling": {
@@ -2283,7 +2283,7 @@
         }
       },
       "compute": {
-        "score": 60.14,
+        "score": 59.89,
         "color": "Orange",
         "ratings": {
           "SMCI": "A",
